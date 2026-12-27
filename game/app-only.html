@@ -1,0 +1,39 @@
+<!-- Added to the game by build.py, for the Android app only: the settings button and updates. -->
+<style>
+#gear{position:relative}#gear.new::after{content:"";position:absolute;top:-1px;right:-1px;width:14px;height:14px;border-radius:50%;background:var(--pop);border:2px solid #fff}
+@media(max-width:380px){header{gap:7px}h1{font-size:17px}#lvl{font-size:16px}}
+dialog{width:min(320px,100% - 32px);border:0;border-radius:24px;padding:22px;background:var(--cream);color:var(--ink);text-align:center}
+dialog::backdrop{background:#3d2a3ab8}dialog h2{margin:0;font-size:28px;line-height:1.05;font-weight:800}dialog p{margin:10px 0 0}
+dialog button{display:block;width:100%;height:48px;margin-top:12px;border-radius:14px;background:#ecd6ae;font-weight:700}dialog button.go{background:#d23521;color:#fff}dialog button:disabled{opacity:.6}
+dialog button:focus-visible{outline-color:var(--ink)}
+</style>
+<dialog id="settings" aria-labelledby="st"><h2 id="st">Messy Room Sort</h2><p>Version @VERSION@</p><p id="us" role="status"></p><button id="uc" class="go">Check for updates</button><button id="sx">Close</button></dialog>
+<dialog id="upd" aria-labelledby="ut"><h2 id="ut">Update needed</h2><p id="uv"></p><p id="un"></p><button id="uy" class="go">Update now</button><button id="ul">Later</button></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),D=window.Droid;
+$('lvl').insertAdjacentHTML('afterend','<button id="gear" class="rnd" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.8" fill="#fff4df"/><circle cx="15" cy="17" r="2.8" fill="#fff4df"/></svg></button>');
+let whole=false,asked=false,ready=false;
+const us=t=>{$('us').textContent=t};
+const pop=()=>{$('settings').close();if(!$('upd').open)$('upd').showModal()};
+window.appNews=(state,name,notes,app)=>{
+  if(state==='ready'){
+    whole=app;ready=true;us(`Version ${name} is ready.`);$('uc').textContent='Get the update';$('gear').classList.add('new');
+    $('uy').disabled=false;$('uy').textContent=app?'Download the new app':'Update now';
+    $('uv').textContent=`Messy Room Sort ${name} is ready. `+(app?'Install it over this one and your level will be kept.':'Your level will be kept.');$('un').textContent=notes;
+    if(asked||!document.querySelector('dialog[open]'))pop();
+  }
+  if(state==='quiet')us('A small fix is ready. It starts next time you open the game.');
+  if(state==='none')us('You’re up to date.');
+  if(state==='offline'&&asked)us('Couldn’t check. Look at your internet and try again.');
+  if(state==='failed'){$('uy').disabled=false;$('uy').textContent='Try again';$('un').textContent='The update didn’t download. Check your internet and try again.'}
+  asked=false;
+};
+$('gear').onclick=()=>$('settings').showModal();
+$('sx').onclick=()=>$('settings').close();$('ul').onclick=()=>$('upd').close();
+$('uc').onclick=()=>{if(ready){pop();return}asked=true;us('Checking…');D?.check()};
+$('uy').onclick=()=>{if(whole){D?.getApp();$('upd').close();return}$('uy').disabled=true;$('uy').textContent='Updating…';D?.update()};
+if(document.querySelector('.it')&&document.querySelector('.pot svg'))D?.ok();
+D?.check();
+}
+</script>
